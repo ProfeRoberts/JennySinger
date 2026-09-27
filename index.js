@@ -1,5 +1,5 @@
 class BankAccount{
-    constructor(float balance, string owner){
+    constructor(balance, owner){
         this.balance = balance;
         this.owner = owner;
     }
