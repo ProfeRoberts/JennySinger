@@ -42,7 +42,9 @@ test.describe('BankAccount withdrawals', () => {
 
 	test('attempts to withdraw a negative amount (-50)', () => {
 		const account = new BankAccount(100, 'Alex');
-		account.withdraw(-50);
+		expect(() => account.withdraw(-50)).toThrow(
+        	'Withdrawal amount must be positive!'
+    	);
 		expect(account.balance).toBe(100);
 	});
 });
