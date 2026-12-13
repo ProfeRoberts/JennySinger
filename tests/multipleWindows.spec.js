@@ -1,25 +1,20 @@
 // @ts-check
-import { test, expect } from '@playwright/test';
+import { test, expect } from '#framework/ui/fixtures/browser.fixture.js';
+import MainPage from './pages/MainPage.js';
+import NewWindowPage from './pages/MultipleWindowsPages/NewWindowPage.js';
+import OpenNewWindowPage from './pages/MultipleWindowsPages/OpenNewWindowPage.js';
 
 const newWindowText = 'New Window';
 
-test.beforeEach(async ( { page }) => {
-  await page.goto('https://the-internet.herokuapp.com');
-});
+test('interact with New Window', async ({ customBrowser: browser }) => {
+  // Implement test case
+  const mainPage = new MainPage(browser.page);
 
-test('new window text is displayed', async ({ page }) => {
-  await page.getByRole('link', { name: 'Multiple Windows' }).click();
+  await mainPage.clickNavigationLink("Multiple Windows");
+  const openNewWindowPage = new OpenNewWindowPage(browser.page);
+  const newWindow = await browser.openLinkInNewTab(() => openNewWindowPage.clickHereLink());
 
-  const clickHereLink = page.getByRole('link', { name: 'Click Here' });
-
-  // click 'Click Here' link and wait until new window opened
-  const [newWindow] = await Promise.all([
-    page.context().waitForEvent('page'),
-    clickHereLink.click()
-  ]);
-
-  // expect that new window text is displayed
-  await newWindow.waitForLoadState();
-  await expect(newWindow.locator('.example h3')).toHaveText(newWindowText);
+  const newWindowPage = new NewWindowPage(newWindow);
+  expect(await newWindowPage.getNewWindowLabelText()).toBe(newWindowText);
 
 });
